@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact of Events Scale-Revised (IES-R)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --primary-light: #8a2be2;
+            --secondary: #ff7e5f;
+            --accent: #00b4db;
+            --dark: #1a1a2e;
+            --darker: #0f0f1a;
+            --light: #f0f8ff;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: rgba(0, 0, 0, 0.2);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .overlay {
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: var(--glass);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--glass-shadow);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.7s;
+        }
+        
+        .header:hover::before {
+            left: 100%;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: var(--light);
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .instructions {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 16px;
+            color: #e0e0e0;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            background: var(--glass);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px var(--glass-shadow);
+        }
+
+        .form-container {
+            background: var(--glass);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px var(--glass-shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 1fr repeat(5, 120px);
+            gap: 15px;
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.3);
+            font-weight: 600;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+
+        .table-header > div {
+            text-align: center;
+            padding: 12px 5px;
+            color: var(--accent);
+        }
+
+        .question-row {
+            display: grid;
+            grid-template-columns: 1fr repeat(5, 120px);
+            gap: 15px;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            align-items: center;
+            position: relative;
+        }
+
+        .question-row:hover {
+            background: rgba(106, 17, 203, 0.1);
+        }
+        
+        .question-row::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+        }
+
+        .question-text {
+            font-weight: 500;
+            color: #fff;
+            padding-right: 15px;
+            font-size: 0.95rem;
+        }
+
+        .option-cell {
+            text-align: center;
+            padding: 5px;
+        }
+
+        .option-label {
+            display: block;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 15px 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #e0e0e0;
+            font-weight: 500;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .option-label:hover::before {
+            left: 100%;
+        }
+
+        .option-label:hover {
+            background: var(--primary-light);
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent);
+        }
+
+        .option-label input {
+            display: none;
+        }
+
+        .option-label input:checked + span {
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            color: #fff;
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            padding: 15px 5px;
+            animation: pulse 0.5s;
+            box-shadow: 0 0 15px rgba(106, 17, 203, 0.5);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .button-container {
+            padding: 30px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        button {
+            padding: 18px 50px;
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 5px 20px rgba(106, 17, 203, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.7s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(106, 17, 203, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-2px);
+        }
+
+        #result {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            padding: 25px;
+            background: var(--glass);
+            border-left: 5px solid var(--accent);
+            border-radius: 15px;
+            color: #fff;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px var(--glass-shadow);
+            border: 1px solid var(--glass-border);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-info {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #e0e0e0;
+            text-align: left;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #b0b0b0;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--glass-border);
+            width: 100%;
+            background: var(--glass);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Mobile styles */
+        .mobile-question-card {
+            background: var(--glass);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            display: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 15px var(--glass-shadow);
+        }
+
+        .mobile-question-text {
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .mobile-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .mobile-option-label {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #e0e0e0;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+
+        .mobile-option-label:hover {
+            background: var(--primary-light);
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .mobile-option-label input {
+            display: none;
+        }
+
+        .mobile-option-label input:checked + span {
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            color: #fff;
+            display: flex;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            padding: 15px 10px;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            box-shadow: 0 0 15px rgba(106, 17, 203, 0.5);
+        }
+
+        /* Responsive styles */
+        @media (max-width: 1024px) {
+            .table-header, .question-row {
+                grid-template-columns: 1fr repeat(5, 100px);
+                padding: 15px 20px;
+            }
+            
+            .option-label {
+                padding: 12px 5px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table-header, .question-row {
+                display: none;
+            }
+            
+            .mobile-question-card {
+                display: block;
+            }
+            
+            .mobile-options {
+                grid-template-columns: 1fr;
+            }
+            
+            h2 {
+                font-size: 2rem;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mobile-options {
+                grid-template-columns: 1fr;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+                padding: 16px 20px;
+            }
+            
+            .overlay {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            height: 12px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape" style="width: 100px; height: 100px; top: 10%; left: 5%; animation-delay: 0s;"></div>
+        <div class="shape" style="width: 150px; height: 150px; top: 60%; left: 80%; animation-delay: 2s;"></div>
+        <div class="shape" style="width: 70px; height: 70px; top: 80%; left: 10%; animation-delay: 4s;"></div>
+        <div class="shape" style="width: 120px; height: 120px; top: 20%; left: 70%; animation-delay: 6s;"></div>
+    </div>
+    
+    <div class="overlay">
+        <div class="container">
+            <div class="header">
+                <h2><i class="fas fa-brain"></i> Impact of Events Scale-Revised (IES-R)</h2>
+                <p>A self-report measure to assess current subjective distress related to a specific traumatic event</p>
+            </div>
+            
+            <div class="instructions">
+                <p><b>Instructions:</b> Below is a list of difficulties people sometimes have after stressful life events. Please read each item, and then indicate how distressing each difficulty has been for you <b>DURING THE PAST SEVEN DAYS</b> with respect to the specific event you experienced. Select the response that best describes how much that difficulty has distressed or bothered you in the past seven days.</p>
+            </div>
+
+            <div class="progress-text">
+                <span>Assessment Progress:</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="form-container">
+                <div class="table-header">
+                    <div>Question</div>
+                    <div>Not at all</div>
+                    <div>A little bit</div>
+                    <div>Moderately</div>
+                    <div>Quite a bit</div>
+                    <div>Extremely</div>
+                </div>
+
+                <form id="iesrForm">
+                    <!-- Desktop questions will be inserted here by JavaScript -->
+                </form>
+
+                <div id="mobileQuestionsContainer">
+                    <!-- Mobile questions will be inserted here by JavaScript -->
+                </div>
+
+                <div class="button-container">
+                    <button type="button" id="submitBtn">
+                        <i class="fas fa-paper-plane"></i> Submit Assessment
+                    </button>
+                </div>
+            </div>
+
+            <div id="result"></div>
+
+            <div class="footer">
+                <p>© 2023 Psychological Assessment Tool | This is a demonstration tool and not a clinical diagnosis instrument</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const questions = [
+                "Any reminder brought back feelings about it",
+                "I had trouble staying asleep",
+                "Other things kept making me think about it",
+                "I felt irritable and angry",
+                "I avoided letting myself get upset when I thought about it or was reminded of it",
+                "I thought about it when I didn't mean to",
+                "I felt as if it hadn't happened or wasn't real",
+                "I stayed away from reminders of it",
+                "Pictures about it popped into my mind",
+                "I was jumpy and easily startled",
+                "I tried not to think about it",
+                "I was aware that I still had a lot of feelings about it, but I didn't deal with them",
+                "My feelings about it were kind of numb",
+                "I found myself acting or feeling like I was back at that time",
+                "I had trouble falling asleep",
+                "I had waves of strong feelings about it",
+                "I tried to remove it from my memory",
+                "I had trouble concentrating",
+                "Reminders of it caused me to have physical reactions (sweating, trouble breathing, nausea, pounding heart)",
+                "I had dreams about it",
+                "I felt watchful and on-guard",
+                "I tried not to talk about it"
+            ];
+
+            const form = document.getElementById('iesrForm');
+            const mobileContainer = document.getElementById('mobileQuestionsContainer');
+            const resultDiv = document.getElementById('result');
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercent = document.getElementById('progress-percent');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // Create desktop question rows
+            questions.forEach((q, index) => {
+                const qNum = index + 1;
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                row.id = `desktop-q${qNum}`;
+                
+                row.innerHTML = `
+                    <div class="question-text">${qNum}. ${q}</div>
+                    <div class="option-cell">
+                        <label class="option-label"><input type="radio" name="q${qNum}" value="0" required><span>0</span></label>
+                    </div>
+                    <div class="option-cell">
+                        <label class="option-label"><input type="radio" name="q${qNum}" value="1"><span>1</span></label>
+                    </div>
+                    <div class="option-cell">
+                        <label class="option-label"><input type="radio" name="q${qNum}" value="2"><span>2</span></label>
+                    </div>
+                    <div class="option-cell">
+                        <label class="option-label"><input type="radio" name="q${qNum}" value="3"><span>3</span></label>
+                    </div>
+                    <div class="option-cell">
+                        <label class="option-label"><input type="radio" name="q${qNum}" value="4"><span>4</span></label>
+                    </div>
+                `;
+                
+                form.appendChild(row);
+            });
+
+            // Create mobile question cards
+            questions.forEach((q, index) => {
+                const qNum = index + 1;
+                const card = document.createElement('div');
+                card.className = 'mobile-question-card';
+                card.id = `mobile-q${qNum}`;
+                
+                card.innerHTML = `
+                    <div class="mobile-question-text">${qNum}. ${q}</div>
+                    <div class="mobile-options">
+                        <label class="mobile-option-label">
+                            <input type="radio" name="q${qNum}" value="0" required>
+                            <span>0 - Not at all</span>
+                        </label>
+                        <label class="mobile-option-label">
+                            <input type="radio" name="q${qNum}" value="1">
+                            <span>1 - A little bit</span>
+                        </label>
+                        <label class="mobile-option-label">
+                            <input type="radio" name="q${qNum}" value="2">
+                            <span>2 - Moderately</span>
+                        </label>
+                        <label class="mobile-option-label">
+                            <input type="radio" name="q${qNum}" value="3">
+                            <span>3 - Quite a bit</span>
+                        </label>
+                        <label class="mobile-option-label">
+                            <input type="radio" name="q${qNum}" value="4">
+                            <span>4 - Extremely</span>
+                        </label>
+                    </div>
+                `;
+                
+                mobileContainer.appendChild(card);
+            });
+
+            // Update progress bar as user answers questions
+            function updateProgress() {
+                let answered = 0;
+                for (let i = 1; i <= 22; i++) {
+                    const radios = document.getElementsByName('q' + i);
+                    for (let r of radios) {
+                        if (r.checked) {
+                            answered++;
+                            break;
+                        }
+                    }
+                }
+                
+                const percent = Math.round((answered / 22) * 100);
+                progressBar.style.width = percent + '%';
+                progressPercent.textContent = percent + '%';
+            }
+
+            // Add event listeners to all radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', updateProgress);
+            });
+
+            // Handle form submission
+            submitBtn.onclick = function() {
+                let total = 0;
+                let answered = 0;
+                let data = {};
+
+                for (let i = 1; i <= 22; i++) {
+                    const radios = document.getElementsByName('q' + i);
+                    let answeredThis = false;
+                    for (let r of radios) {
+                        if (r.checked) {
+                            total += parseInt(r.value);
+                            answered++;
+                            data['q' + i] = parseInt(r.value);
+                            answeredThis = true;
+                            break;
+                        }
+                    }
+                    if (!answeredThis) {
+                        resultDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Please answer all questions before submitting.`;
+                        resultDiv.style.display = 'block';
+                        resultDiv.style.borderLeftColor = '#ffc107';
+                        resultDiv.scrollIntoView({ behavior: 'smooth' });
+                        return;
+                    }
+                }
+
+                // Calculate subscale scores
+                const intrusion = data.q1 + data.q2 + data.q3 + data.q6 + data.q9 + data.q14 + data.q16 + data.q20;
+                const avoidance = data.q5 + data.q7 + data.q8 + data.q11 + data.q12 + data.q13 + data.q17 + data.q22;
+                const hyperarousal = data.q4 + data.q10 + data.q15 + data.q18 + data.q19 + data.q21;
+                
+                // Determine severity level
+                let severity = '';
+                let severityColor = '';
+                
+                if (total <= 23) {
+                    severity = 'Minimal impact';
+                    severityColor = '#4caf50';
+                } else if (total <= 32) {
+                    severity = 'Mild impact';
+                    severityColor = '#8bc34a';
+                } else if (total <= 37) {
+                    severity = 'Moderate impact';
+                    severityColor = '#ffc107';
+                } else {
+                    severity = 'Severe impact';
+                    severityColor = '#f44336';
+                }
+
+                resultDiv.innerHTML = `
+                    <h3><i class="fas fa-chart-bar"></i> Assessment Results</h3>
+                    <p>Total IES-R Score: <strong>${total}/88</strong></p>
+                    <p>Severity: <strong style="color:${severityColor}">${severity}</strong></p>
+                    
+                    <div class="score-info">
+                        <p><strong>Subscale Scores:</strong></p>
+                        <p>Intrusion: ${intrusion}/32 (Items 1, 2, 3, 6, 9, 14, 16, 20)</p>
+                        <p>Avoidance: ${avoidance}/32 (Items 5, 7, 8, 11, 12, 13, 17, 22)</p>
+                        <p>Hyperarousal: ${hyperarousal}/24 (Items 4, 10, 15, 18, 19, 21)</p>
+                    </div>
+                    
+                    <p><small>Note: This assessment is for informational purposes only and is not a substitute for professional evaluation.</small></p>
+                `;
+                
+                resultDiv.style.display = 'block';
+                resultDiv.style.borderLeftColor = severityColor;
+
+                // Scroll to results
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+
+                // Send data to webhook (replace with your actual webhook URL)
+                
+                fetch('https://rajahabib.app.n8n.cloud/webhook-test/medical-from', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({score: total, answers: data, subscales: {intrusion, avoidance, hyperarousal}})
+                })
+                .then(res => res.json())
+                .then(response => console.log('Webhook response:', response))
+                .catch(err => console.error('Webhook error:', err));
+                
+            };
+
+            // Handle window resize to adjust layout
+            function handleResize() {
+                // Show/hide appropriate layout based on screen size
+                const isMobile = window.innerWidth <= 768;
+                
+                if (isMobile) {
+                    form.style.display = 'none';
+                    mobileContainer.style.display = 'block';
+                } else {
+                    form.style.display = 'block';
+                    mobileContainer.style.display = 'none';
+                }
+            }
+
+            // Initial call to set correct layout
+            handleResize();
+            
+            // Add resize listener
+            window.addEventListener('resize', handleResize);
+            
+            // Add floating shapes
+            function createFloatingShapes() {
+                const shapesContainer = document.querySelector('.floating-shapes');
+                for (let i = 0; i < 8; i++) {
+                    const shape = document.createElement('div');
+                    shape.className = 'shape';
+                    const size = Math.random() * 100 + 50;
+                    shape.style.width = `${size}px`;
+                    shape.style.height = `${size}px`;
+                    shape.style.top = `${Math.random() * 100}%`;
+                    shape.style.left = `${Math.random() * 100}%`;
+                    shape.style.animationDelay = `${Math.random() * 10}s`;
+                    shape.style.opacity = `${Math.random() * 0.1 + 0.05}`;
+                    shapesContainer.appendChild(shape);
+                }
+            }
+            
+            createFloatingShapes();
+        });
+    </script>
+</body>
+</html>
